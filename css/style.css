@@ -184,7 +184,7 @@ html:not(.js) .tcard__view,html:not(.js) .pstage__sticky,html:not(.js) .shout__s
   .hd__name small{font-size:8px;letter-spacing:.08em}
   .hd__cta{font-size:12px;padding:8px 11px 8px 13px}
 }
-.tags{overflow:hidden;white-space:nowrap;padding:12px 0 2px;background-color:var(--ink);background-image:linear-gradient(to right,var(--grid-d) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-d) 1px,transparent 1px);background-size:30px 30px}
+.tags{overflow:hidden;white-space:nowrap;padding:6px 0 14px;background-color:var(--ink);background-image:linear-gradient(to right,var(--grid-d) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-d) 1px,transparent 1px);background-size:30px 30px}
 .tags__track{display:inline-flex;gap:8px;animation:marquee 34s linear infinite}
 .tags span{flex:none;font-weight:700;font-size:12.5px;line-height:1.6;padding:3px 14px;border:1px solid rgba(248,247,243,.38);border-radius:99px;color:var(--paper)}
 
@@ -246,14 +246,46 @@ html:not(.js) .tcard__view,html:not(.js) .pstage__sticky,html:not(.js) .shout__s
 .fv__stamp{position:absolute;right:7%;bottom:15%;z-index:2;font-family:var(--f-serif);font-weight:900;font-size:19px;line-height:1.5;letter-spacing:.14em;color:var(--brass-l);border:2px solid var(--brass-l);border-radius:6px;padding:0 9px 0 11px;background:rgba(17,17,16,.55);transform:rotate(-10deg) scale(2.6);opacity:0;transition:opacity .15s,transform 0s .2s}
 .fv__photo.is-done .fv__stamp{transform:rotate(-10deg) scale(1);opacity:1;transition:transform .35s cubic-bezier(.5,0,.3,1.4),opacity .2s}
 .fv__note{position:absolute;right:8px;bottom:5px;z-index:2;font-size:9.5px;line-height:1.4;color:rgba(248,247,243,.82);text-shadow:0 1px 3px rgba(0,0,0,.9)}
-.fv__bars{position:relative;justify-items:start;margin-top:16px;animation:fadeUp .7s 1.3s both}
-.fv__bars .bar{font-size:clamp(17px,5vw,22px);white-space:nowrap}
-.fv__bottom{position:relative;margin:16px -14px 0;background:var(--ink);border-top:1px solid rgba(201,164,92,.5);padding:13px 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.fv__bottom img{width:min(52%,210px)}
-.fv__bottom small{font-family:var(--f-mono);font-size:9.5px;line-height:1.5;letter-spacing:.06em;color:#a8a296;text-align:right}
+.fv__bars{position:relative;margin-top:16px;line-height:1;animation:fadeUp .7s 1.3s both}
+.fv__bars .bar{font-size:clamp(12px,3.8vw,16px)}
+.fv__card{padding-bottom:16px}
 .fv .btns{margin-top:22px;padding-inline:4px}
 .fv__micro{margin-top:14px;text-align:center;font-size:11.5px;line-height:1.7;color:var(--mute-d)}
 .fv__micro b{color:var(--brass-l);font-weight:900}
+
+/* ---------- FV：1画面に収める ----------
+   ヘッダーからファーストビューの料金の一行までを、ブラウザのバーを出した状態の画面の高さ（100svh）に収める。
+   縮むのは写真だけ（上下を少し切る）。見出し・ボタン・余白は、画面が低いほど少し小さくする。
+   写真の上の注釈（眉頭・眉山・眉尻）とガイド線は、写真と同じ切り方で位置を合わせる（コンテナクエリ・SVG の slice）。
+   画面がとても低い時（横向きなど）と、これらに対応していないブラウザでは、これまでどおり縦に並べる */
+.fv__tag{left:calc(var(--x) / 1536 * 100%);top:calc(var(--y) / 1024 * 100%)}
+@supports (container-type:size){
+  .fv__photo{container-type:size}
+  .fv__tag{--s:max(100cqw / 1536, 100cqh / 1024);left:calc(50cqw + (var(--x) - 768) * var(--s));top:calc(50cqh + (var(--y) - 512) * var(--s))}
+  @container (max-height:215px){.karte{scale:.8;transform-origin:left bottom}.fv__stamp{font-size:16px}}
+  @container (max-height:175px){.karte{scale:.72}}
+}
+@supports (height:100svh) and (container-type:size){
+  @media (min-height:520px){
+    .fv{--hd:54px;display:flex;flex-direction:column;max-height:calc(100svh - var(--hd));padding:clamp(6px,1.2svh,14px) 12px clamp(10px,2svh,20px)}
+    .fv__card{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:clamp(12px,2.4svh,22px) 14px clamp(12px,2svh,18px)}
+    .fv__h1,.fv__bars,.fv .btns,.fv__micro{flex:none}
+    .fv__lead{font-size:clamp(11px,min(3.35vw,2.1svh),14px)}
+    .fv__h1 .l1{margin-top:clamp(4px,1svh,8px);font-size:clamp(22px,min(7.5vw,3.9svh),34px)}
+    .fv__h1 .l2{font-size:clamp(24px,min(8.2vw,4.25svh),37px)}
+    .fv__h1 .l2 .num{font-size:clamp(60px,min(24vw,12.4svh),112px)}
+    .fv__h1 .l3{font-size:clamp(36px,min(13.2vw,6.8svh),62px)}
+    .fv__photo{flex:0 1 auto;min-height:clamp(110px,20svh,150px);margin-top:clamp(8px,1.6svh,16px)}
+    .fv__bars{margin-top:clamp(8px,1.6svh,16px)}
+    .fv .btns{margin-top:clamp(8px,1.6svh,22px)}
+    .fv .btn{min-height:clamp(52px,9svh,66px)}
+    .fv__micro{margin-top:clamp(4px,1svh,14px);line-height:1.55}
+  }
+  /* とても低い画面（iPhone SE の Safari など）：サブコピーの帯を省き、写真に高さを回す */
+  @media (min-height:520px) and (max-height:600px){
+    .fv__bars{display:none}
+  }
+}
 
 /* ---------- tickers ---------- */
 .ticker{background:var(--brass);color:var(--ink);overflow:hidden;white-space:nowrap}
@@ -644,7 +676,9 @@ html:not(.js) .tcard__view,html:not(.js) .pstage__sticky,html:not(.js) .shout__s
 @keyframes sheen{to{background-position:-250% 0}}
 @keyframes caret{50%{opacity:0}}
 @keyframes marquee{to{transform:translateX(-50%)}}
-@keyframes shine{0%,62%{left:-40%}82%,100%{left:130%}}
+/* 予約ボタンの光：位置（left）ではなく transform で動かす（画面に見えている時に、レイアウトのずれ＝CLS として数えられないように）。
+   光の幅はボタンの 26% なので、654% 動かすと、ボタンの左外（-40%）から右外（130%）まで横切る */
+@keyframes shine{0%,62%{transform:translateX(0) skewX(-20deg)}82%,100%{transform:translateX(654%) skewX(-20deg)}}
 @keyframes tick{0%,56%{stroke-dashoffset:0;opacity:1}60%,66%{stroke-dashoffset:1;opacity:0}67%{stroke-dashoffset:1;opacity:1}86%,100%{stroke-dashoffset:0;opacity:1}}
 @keyframes dash{to{stroke-dashoffset:-8}}
 @keyframes shout{0%{opacity:0;transform:scale(2.2)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
