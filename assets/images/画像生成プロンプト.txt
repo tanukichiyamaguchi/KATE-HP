@@ -1,126 +1,236 @@
 KATE stage LASH 蒲田西口店 — メンズ眉毛ページ
-画像生成プロンプト集（OpenAI 画像生成API / gpt-image-2・quality: medium で生成）
+画像生成プロンプト集（OpenAI 画像生成API / gpt-image-2・quality: high で生成。2026年12月に人物写真をすべて作り直し）
 
-このサイトの写真は、すべて下記プロンプトで生成したイメージ画像です。
-同じトーン（黒背景・やわらかいキーライト・右からの暖色リムライト）で追加・差し替えをする際の控えとして残しています。
+このページの写真は、すべて下記プロンプトで生成したイメージ画像です。
+追加・差し替えをする際の控えとして残しています。
+
+■ 方針
+  ・本物の写真に見えることを優先する
+    自然なスタジオの光／毛穴やうぶ毛まで見える肌／1本ずつ見える眉毛／顔のわずかな左右差。
+    美肌加工・強いコントラスト・黒背景に金色の縁取り光のような「作り物っぽさ」は避ける。
+  ・人物はすべて同じ1人のモデル（20代半ば・韓国の男性アイドルのような爽やかな顔）にそろえる。
+    AIで作った架空の人物で、実在の人物には似せていません。
+
+■ モデルの顔をそろえる方法
+  1) 「0. モデルの顔（基準画像）」のプロンプトで顔を作る（今回は候補を3つ作り、C を採用）
+  2) ほかのカットは、その基準画像を参照画像として画像編集API（/v1/images/edits）に渡し、
+     プロンプトの冒頭に「参照写真の男性と同じ顔で」という指示を入れて作る
+  ※ 基準画像そのものはリポジトリに入れていません。同じ顔で写真を追加するときは、
+     正面の顔がはっきり写っている style-natural-after.webp を参照画像として渡してください。
 
 ■ ビフォーアフターの作り方
-  1) 「BEFORE」を生成する
-  2) 生成した画像を入力にして「編集プロンプト」で眉（またはまつ毛）だけを変えた「AFTER」を作る
-  3) 肌の質感や明るさが変わらないよう、BEFOREの画像に AFTERの眉（まつ毛）部分だけを合成する
-     → 眉・まつ毛以外は1ピクセルも違わないペアになります
+  眉（メインビジュアル・ナチュラル・ビジネス）
+    1) 眉を整えた後の「AFTER」を作る
+    2) AFTER に「BEFORE 編集プロンプト」をかけ、眉だけを整える前の状態にした画像を作る
+    3) 顔の目印（MediaPipe の顔ランドマーク）から眉のまわりだけの範囲を決め、
+       2) の画像の眉の部分だけを AFTER に重ねて BEFORE にする
+       （位置合わせと色合わせをしてから、境目をぼかして重ねる）
+       → 眉のまわり以外は AFTER と同じ写真のペアになります
+  まつ毛パーマ
+    1) まつ毛が下を向いた「BEFORE」を作る
+    2) BEFORE に「AFTER 編集プロンプト」をかけ、目のまわりだけを同じ方法で重ねて AFTER にする
+
+■ ファーストビューの補助線（眉頭・眉山・眉尻）
+  hero-after の顔の目印から計算した位置です（写真 1536×1024 の座標。index.html の .fv__map と .fv__tag）。
+    眉頭：小鼻の外側の真上
+    眉山：小鼻の外側と黒目の外側を結んだ線の延長
+    眉尻：小鼻の外側と目尻を結んだ線の延長
+  hero の画像を差し替えたときは、この位置も合わせ直してください。
+
+■ サイトに置いたサイズ（WebP・画質85）
+  hero-before / hero-after         1536×1024 を 1200×800 と 800×533（-800.webp）に縮小
+  style-natural / style-business   1024×1536 を、両目が水平になるよう少し回転させて（頭の傾き 約12°・約9°を補正）
+                                   顔のまわりを 720×900（4:5）で切り出し、800×1000 に（BEFORE と AFTER は同じ処理）
+  style-lash                       1536×1024 から 960×640 を切り出し（縮小なし）
+  menu-wax / menu-hbl / menu-lash  1536×1024 を 960×640 に縮小（ページでは中央の 16:9 が表示されます）
+  closing                          1024×1536 を 800×1200 に縮小
+  og-image.jpg                     hero-after を使って 1200×630 で作成
+  tools.webp（道具の写真）は人物が写っていないため、前回の画像のまま使っています（プロンプトは末尾の 13）。
 
 ■ ご注意
   AIで作成した画像は「施術実例」としては使えません（サイト上でも「イメージ」と明記しています）。
   実際のお客様の写真に差し替える方法は、リポジトリ直下の「画像動画設置ガイド.md」をご覧ください。
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. メインビジュアル（BEFORE）
-  ファイル: hero-before.webp / hero-after.webp
-  生成サイズ: 1536x1024
+0. モデルの顔（基準画像）
+  生成：/v1/images/generations　サイズ：1024x1536
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Photorealistic editorial close-up photograph of a good-looking Japanese man aged 25 to 27, a young office professional with a youthful, fresh face, a well-proportioned face and clear, healthy skin. Tight close-up framing of the upper face: from the upper forehead with a little of the hairline at the top of the frame, down to just below the nose (nostrils fully visible) at the bottom; both eyes and both eyebrows fully visible and centered, with a little space on both sides of the face. Face perfectly frontal and level, looking straight into the camera with a calm, quietly confident expression. Short neat black hair styled up and away from the forehead, clean-shaven.
+Real photograph, not a render or an illustration: an unretouched studio portrait from a men's grooming photoshoot in Seoul.
 
-His eyebrows are natural and completely UNGROOMED: thick, bushy and uneven, with fuzzy irregular outlines; many stray hairs growing below the brows on the upper eyelids, scattered hairs above the brows, and fine hairs between the two brows above the nose bridge; a few longer unruly hairs sticking out.
+Subject: a 24-year-old Korean man with the visual of a K-pop idol, a fresh and clean-cut type: clear bright eyes with natural double eyelids, a balanced oval face with a defined jaw, a straight nose and natural lips; a bright, healthy aura. Dark brown hair with a soft side part: the fringe is swept up and to one side so his whole forehead is visible, neat short sides. His eyebrows are naturally full and neatly groomed, with individual hairs clearly visible and a softer, lighter brow head; both eyebrows are completely visible and not covered by hair. Clean-shaven. He wears a plain black crew-neck knit.
 
-Dark charcoal-black studio background. Soft key light from the front left, plus a subtle warm golden rim light along the right edge of the face. Natural realistic skin texture with visible pores, no makeup, no beauty retouching. Shot on a full-frame camera with a 100mm macro lens at f/5.6; very sharp focus on the eyes and every eyebrow hair. Muted, low-saturation, cinematic colour grade. No text, no watermark, no borders.
+Framing: head and shoulders, vertical; the top of his hair near the top of the frame, shoulders at the bottom. He faces the camera with his head turned very slightly to one side, chin level, eyes looking into the lens, a relaxed natural expression, lips gently closed. His face has the slight natural asymmetry of a real person.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-2. 仕上がりイメージ「ナチュラル」（BEFORE）
-  ファイル: style-natural-before.webp / style-natural-after.webp
-  生成サイズ: 1024x1536
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Photorealistic editorial portrait photograph of a good-looking Japanese man in his mid 20s with a fresh, approachable look and clear healthy skin. Head-and-shoulders portrait: framed from just above the top of his hair down to the upper chest, face perfectly frontal and level, looking straight into the camera with a relaxed expression and a faint closed-mouth smile. Short textured black hair with the fringe styled up and to the side so the entire forehead and both eyebrows are fully visible. Clean-shaven. Wearing a plain heather-grey crew-neck sweatshirt.
+Lighting and camera: charcoal-grey seamless paper backdrop with a soft light-to-dark gradient; one large octabox from the front left as the key light and a white reflector filling from the right; natural shadows under the jaw and nose, soft catchlights in the eyes. Shot on a Sony A7R V with an 85mm f/1.4 lens at f/2.8, ISO 100; focus on the eyes, the back of the hair and the shoulders slightly soft.
 
-His eyebrows are natural and completely UNGROOMED: thick, bushy and uneven, with fuzzy irregular outlines; many stray hairs growing below the brows on the upper eyelids, scattered hairs above the brows, and fine hairs between the two brows above the nose bridge; a few longer unruly hairs sticking out.
-
-Dark charcoal-black studio background. Soft key light from the front left, plus a subtle warm golden rim light along the right edge of the face and shoulder. Natural realistic skin texture with visible pores, no makeup, no beauty retouching. Shot on a full-frame camera with an 85mm lens at f/4; very sharp focus on the eyes and eyebrows. Muted, low-saturation, cinematic colour grade. No text, no watermark, no borders.
+Realism: true-to-life skin with fine visible pores, slight natural unevenness, a few tiny moles, faint redness around the nose and soft peach fuzz on the cheeks; natural under-eye texture; hair with individual strands and a few flyaways; real fabric texture on the knit. No makeup look, no airbrushing, no beauty filter, no plastic, glossy or waxy skin, no HDR, no oversharpening. Natural, neutral colour with accurate skin tones and subtle film grain. No text, no watermark.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-3. 仕上がりイメージ「ビジネス」（BEFORE）
-  ファイル: style-business-before.webp / style-business-after.webp
-  生成サイズ: 1024x1536
+共通の締めくくり（1・3・5・7・9・10・11・12 のプロンプトの最後に付けている「Realism」の段落）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Photorealistic editorial portrait photograph of a good-looking Japanese man aged 26 to 28, a young office professional in his first years of work, with a youthful face and clear healthy skin. Head-and-shoulders portrait: framed from just above the top of his hair down to the upper chest, face perfectly frontal and level, looking straight into the camera with a calm, composed, quietly confident expression, mouth closed. Short black hair in a neat modern business style, brushed up and to the side so the entire forehead and both eyebrows are fully visible. Clean-shaven. Wearing a well-fitted dark navy suit jacket, a crisp white shirt and a plain dark navy tie.
-
-His eyebrows are natural and completely UNGROOMED: thick, bushy and uneven with fuzzy irregular outlines; many stray hairs growing below the brows on the upper eyelids, scattered hairs above the brows, and fine hairs between the two brows above the nose bridge; a few longer unruly hairs sticking out.
-
-Dark charcoal-black studio background. Soft key light from the front left, plus a subtle warm golden rim light along the right edge of the face and shoulder. Natural realistic skin texture with visible pores, no makeup, no beauty retouching. Shot on a full-frame camera with an 85mm lens at f/4; very sharp focus on the eyes and eyebrows. Muted, low-saturation, cinematic colour grade. No text, no watermark, no borders.
+Realism: a genuine photograph, not a render or an illustration. True-to-life skin with fine visible pores, slight natural unevenness of tone, a few tiny moles, faint redness around the nose and fine vellus hair; natural eyelashes and real catchlights; the slight natural asymmetry of a real face. No airbrushing, no beauty filter, no plastic, glossy or waxy skin, no HDR look, no oversharpening. Natural, neutral colour with accurate skin tones and subtle film grain. No text, no logos, no watermark.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-4. 眉の編集プロンプト（1〜3の BEFORE → AFTER）
-  ファイル: hero-after / style-natural-after / style-business-after
-  生成サイズ: 入力画像と同じ
+1. メインビジュアル（AFTER）
+  ファイル：hero-after.webp
+  生成：/v1/images/edits（参照画像：0 の基準画像）　サイズ：1536x1024
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Edit this photograph. Change ONLY the eyebrows, as if he just had a professional men's eyebrow wax and trim at a brow salon:
-- remove every stray hair below the brows (on the upper eyelids), above the brows, and between the brows over the nose bridge, leaving clean bare skin there;
-- give both brows clean, crisp, well-defined outlines with a natural masculine shape: fairly straight with a gentle arch, medium-thick, tapering neatly to the tail; left and right symmetrical;
-- trim long hairs so the hair lies evenly in one direction with even density. Keep the brows natural-looking and not thin, not drawn-on, no makeup.
-Do NOT change anything else: identical face, eyes, skin texture, hair, lighting, colours, background, framing and expression. Photorealistic.
+Use the young man in the reference photo and keep his exact identity: the same Korean man in his mid-20s with the same face shape, eyes and double eyelids, nose, lips, skin tone, small moles and dark-brown hair. Create a new real photograph of him for a men's eyebrow salon: a tight, straight-on close-up of his upper face, horizontal 3:2.
+
+Framing: from the middle of his forehead at the top of the frame (a little of his dark-brown hair visible in the top corners, the fringe swept up and to the side so the whole forehead and both eyebrows are completely visible) down to just below the base of the nose at the bottom, with the nose wings and nostrils fully visible. Both eyes and both eyebrows are centred horizontally, the eyebrows a little above the middle of the frame, the outer cheeks and the tops of the ears near the left and right edges. Face frontal and level, head straight, eyes looking straight into the lens, relaxed neutral expression.
+
+His eyebrows have just been professionally waxed and trimmed at a men's brow salon: natural masculine brows, fairly straight with a soft gentle arch, their natural medium-full thickness kept, a soft natural brow head and a tail that tapers neatly; the skin between, above and below the brows is clean. Individual brow hairs are clearly visible, all lying in the same direction, the same dark-brown colour as his hair; not filled in, not drawn on, no pencil, no makeup.
+
+Lighting and camera: a calm photo studio; a large soft octabox slightly above the camera and to the left, a white reflector below and to the right; soft, even, flattering light with gentle natural shadows under the brow bone and beside the nose; a dark charcoal-grey background barely visible at the edges. Shot with a 100mm macro lens at f/8, ISO 100, crisp focus on the eyes and eyebrows.
+
+（最後に「共通の締めくくり」の段落）
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-5. 仕上がりイメージ「まつ毛パーマ」（BEFORE）
-  ファイル: style-lash-before.webp / style-lash-after.webp
-  生成サイズ: 1536x1024
+2. メインビジュアル（BEFORE 編集プロンプト）
+  ファイル：hero-before.webp（この編集結果の眉のまわりだけを 1 に重ねたもの）
+  生成：/v1/images/edits（入力画像：1）　サイズ：1536x1024
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Photorealistic macro photograph of one eye of a Japanese man around 30, shot from a three-quarter side angle so the eyelashes are clearly seen in profile against the eye. The frame shows his left eye, its neatly groomed natural eyebrow above, and part of the nose bridge and temple. The eye is open and relaxed, looking slightly off-camera.
+Edit this photograph. Change ONLY his eyebrows and the skin immediately around them, to show how this same man's eyebrows looked BEFORE his first professional brow wax: the same brows, but never groomed.
+- Many short, fine, dark stray hairs growing on the upper eyelids just below both brows.
+- Scattered stray hairs above the brows, and fine short hairs between the brows over the nose bridge.
+- Fuzzy, uneven, undefined outlines: the brows a little wider and bushier, the hairs growing in mixed directions, a few longer unruly hairs sticking out, especially near the tails, and the tails fading out untidily.
 
-His upper eyelashes are straight and point DOWNWARD: short-to-medium dark lashes that droop over the eye, covering part of the iris and casting a soft shadow on it, which makes the eye look a little sleepy. No mascara, no makeup.
+The extra hairs must look like real hair: individual strands of varied length, thickness and direction, the same dark-brown colour and the same sharpness as the existing brow hairs, growing naturally out of the skin; not drawn, not smudged, not painted. Keep the position and the basic shape of the brows the same.
 
-Dark charcoal-black studio background. Soft key light from the front left, plus a subtle warm golden rim light on the far side of the face. Natural realistic skin texture with visible pores. Shot with a 100mm macro lens at f/8; every single eyelash in very sharp focus. Muted, low-saturation, cinematic colour grade. No text, no watermark, no borders.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-6. まつ毛の編集プロンプト（5の BEFORE → AFTER）
-  ファイル: style-lash-after.webp
-  生成サイズ: 入力画像と同じ
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Edit this photograph. Change ONLY the upper eyelashes, as if he just had a professional men's lash lift (eyelash perm):
-- every upper lash is lifted from the root and curves gently UPWARD and outward in a neat, natural fan, no longer drooping over the eye;
-- the iris is now fully visible and the eye looks clearly more open and awake, with no lash shadow on the iris.
-Keep it natural for a man: same lash length and thickness, no mascara, no eyeliner, no makeup, no false lashes.
-Do NOT change anything else: identical eye, iris, eyebrow, skin texture, lighting, colours, background, framing and gaze. Photorealistic.
+Do NOT change anything else: identical face, eyes, eyelids, eyelashes, skin texture, hair, lighting, colours, background, framing and expression. Photorealistic.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-7. メニュー：メンズ眉毛WAX
-  ファイル: menu-wax.webp
-  生成サイズ: 1536x1024
+3. 仕上がりイメージ「ナチュラル」（AFTER）
+  ファイル：style-natural-after.webp
+  生成：/v1/images/edits（参照画像：0 の基準画像）　サイズ：1024x1536
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Photorealistic close-up photograph taken in a dimly lit, upscale men's brow salon. A Japanese man in his early 30s lies on his back on a treatment bed with his eyes closed and a relaxed face, a dark charcoal towel around his shoulders. A beautician's hands in black nitrile gloves are applying a thin strip of warm, translucent amber-coloured wax with a small wooden spatula to the skin just below his eyebrow. Shot from the side at a low angle near his temple, shallow depth of field, crisp focus on the spatula, the wax and the eyebrow hairs.
+Use the young man in the reference photo and keep his exact identity: the same Korean man in his mid-20s with the same face shape, eyes and double eyelids, nose, lips, skin tone, small moles and dark-brown hair. Create a new real photograph of him: a relaxed head-and-shoulders studio portrait showing the "natural" finish of a men's eyebrow salon, vertical.
 
-Dark charcoal and black tones throughout, one warm golden practical light glowing softly in the blurred background, gentle highlights on the skin. Calm, precise, premium atmosphere. Muted, low-saturation, cinematic colour grade. No text, no logos, no watermark.
+He wears a soft oatmeal-beige crew-neck knit. His dark-brown hair is soft and natural, swept up and to the side as in the reference, so his whole forehead and both eyebrows are fully visible. Framing: from a little above the top of his hair down to the upper chest, his face in the upper-middle of the frame. Head straight with only a very slight turn, face nearly frontal, eyes looking into the lens, a relaxed expression with a faint, natural closed-mouth smile.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-8. メニュー：ハリウッドブロウリフト
-  ファイル: menu-hbl.webp
-  生成サイズ: 1536x1024
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Photorealistic macro photograph taken in a dimly lit, upscale men's brow salon. Extreme close-up of a Japanese man's eyebrow during a brow lamination (brow lift) treatment: a beautician's hand in a black nitrile glove holds a small spoolie brush and combs the glossy dark eyebrow hairs neatly upward and outward, so every hair lies in the same direction. The man's eye is closed and relaxed. Crisp focus on the brush bristles and the individual eyebrow hairs, shallow depth of field.
+His eyebrows have just been waxed and trimmed at a brow salon in a natural style: their natural thickness is kept, the outline is tidied, the stray hairs below, above and between the brows are removed, and the shape stays soft, fairly straight and natural. Individual brow hairs are visible; not filled in, not drawn on, no makeup.
 
-Dark charcoal and black tones, soft key light with a warm golden rim light on the brow bone. Calm, precise, premium atmosphere. Muted, low-saturation, cinematic colour grade. No text, no logos, no watermark.
+Lighting and camera: charcoal-grey seamless paper backdrop with a soft light-to-dark gradient; one large octabox from the front left as the key light and a white reflector filling from the right; natural soft shadows. Sony A7R V, 85mm lens at f/4, ISO 100, focus on the eyes and eyebrows.
+
+（最後に「共通の締めくくり」の段落）
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-9. メニュー：メンズまつ毛パーマ
-  ファイル: menu-lash.webp
-  生成サイズ: 1536x1024
+4. 仕上がりイメージ「ナチュラル」（BEFORE 編集プロンプト）
+  ファイル：style-natural-before.webp（この編集結果の眉のまわりだけを 3 に重ねたもの）
+  生成：/v1/images/edits（入力画像：3）　サイズ：1024x1536
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Photorealistic macro photograph taken in a dimly lit, upscale lash and brow salon. Extreme close-up of the closed eye of a Japanese man around 30 during a lash lift (eyelash perm) treatment: his dark upper lashes are combed upward and laid neatly in a fan over a small pale translucent silicone shield that rests on his upper eyelid. A beautician's hand in a black nitrile glove holds a fine stainless-steel lash tool right next to the lashes. Crisp focus on the lashes and the tool, shallow depth of field, his neatly groomed eyebrow softly visible above.
+Edit this photograph. Change ONLY his eyebrows and the skin immediately around them, to show how this same man's eyebrows looked BEFORE a professional brow wax: the same brows with the same thickness, but untidy and never groomed.
+- Short, fine, dark stray hairs growing on the upper eyelids just below both brows.
+- Scattered stray hairs above the brows and a few fine hairs between the brows.
+- Fuzzy, uneven outlines, with hairs growing in mixed directions and a few longer unruly hairs sticking out near the tails.
 
-Dark charcoal and black tones, soft key light with a warm golden rim light. Calm, precise, premium atmosphere. Muted, low-saturation, cinematic colour grade. No text, no logos, no watermark.
+The extra hairs must look like real hair: individual strands of varied length, thickness and direction, the same dark-brown colour and the same sharpness as the existing brow hairs, growing naturally out of the skin; not drawn, not smudged, not painted. Keep the position and the basic shape of the brows the same.
+
+Do NOT change anything else: identical face, eyes, eyelids, eyelashes, skin texture, hair, lighting, colours, background, framing and expression. Photorealistic.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-10. メニュー：セット（道具のスチル）
-  ファイル: tools.webp
-  生成サイズ: 1536x1024
+5. 仕上がりイメージ「ビジネス」（AFTER）
+  ファイル：style-business-after.webp
+  生成：/v1/images/edits（参照画像：0 の基準画像）　サイズ：1024x1536
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Use the young man in the reference photo and keep his exact identity: the same Korean man in his mid-20s with the same face shape, eyes and double eyelids, nose, lips, skin tone, small moles and dark-brown hair. Create a new real photograph of him: a head-and-shoulders studio portrait showing the "business" finish of a men's eyebrow salon, vertical.
+
+He wears a well-fitted dark navy suit, a crisp white shirt and a plain dark navy tie. His dark-brown hair is neatly styled for the office: the fringe brushed up and to the side with a little product, short neat sides, so his whole forehead and both eyebrows are fully visible. Framing: from a little above the top of his hair down to the upper chest, his face in the upper-middle of the frame. Face frontal and level, eyes looking into the lens, a calm, composed, quietly confident expression, mouth closed.
+
+His eyebrows have just been groomed at a brow salon in a clean business style: the area between the brows and the skin under the brows are completely clean, the outline is crisp and well defined but still natural, fairly straight with a soft arch, the hairs trimmed to an even length. Individual brow hairs are visible; not filled in, not drawn on, no makeup.
+
+Lighting and camera: charcoal-grey seamless paper backdrop with a soft light-to-dark gradient; one large octabox from the front left as the key light and a white reflector filling from the right; natural soft shadows. Sony A7R V, 85mm lens at f/4, ISO 100, focus on the eyes and eyebrows.
+
+（最後に「共通の締めくくり」の段落）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. 仕上がりイメージ「ビジネス」（BEFORE 編集プロンプト）
+  ファイル：style-business-before.webp（この編集結果の眉のまわりだけを 5 に重ねたもの）
+  生成：/v1/images/edits（入力画像：5）　サイズ：1024x1536
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Edit this photograph. Change ONLY his eyebrows and the skin immediately around them, to show how this same man's eyebrows looked BEFORE a professional brow wax: the same brows, but untidy and never groomed.
+- A clear patch of short dark hairs between the brows over the nose bridge, so that the gap between the brows looks unkempt.
+- Many short, fine, dark stray hairs growing on the upper eyelids just below both brows.
+- Fuzzy, uneven outlines with a few stray hairs above the brows and some longer unruly hairs sticking out near the tails.
+
+The extra hairs must look like real hair: individual strands of varied length, thickness and direction, the same dark-brown colour and the same sharpness as the existing brow hairs, growing naturally out of the skin; not drawn, not smudged, not painted. Keep the position and the basic shape of the brows the same.
+
+Do NOT change anything else: identical face, eyes, eyelids, eyelashes, skin texture, hair, lighting, colours, background, framing and expression. Photorealistic.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. 仕上がりイメージ「まつ毛パーマ」（BEFORE）
+  ファイル：style-lash-before.webp
+  生成：/v1/images/edits（参照画像：0 の基準画像）　サイズ：1536x1024
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Use the young man in the reference photo: the same Korean man in his mid-20s, with the same skin tone, the same double eyelids and eye shape and the same eyebrows. Create a new real photograph: a close-up of his left eye from a three-quarter side angle, horizontal 3:2, so that his upper eyelashes are seen in profile against the eye. The frame shows his left eye in the centre, his neatly groomed eyebrow above it, part of the nose bridge on one side and the temple on the other. The eye is open and relaxed, looking slightly past the camera.
+
+His upper eyelashes are straight and point downward: natural dark lashes of short-to-medium length, not curled, drooping over the eye so that they cover the top of the iris and cast a soft shadow on it, which makes the eye look a little sleepy. No mascara, no makeup.
+
+Lighting and camera: soft, even studio light from a large softbox at the front left and a white reflector on the right; a dark charcoal-grey background behind his profile. 100mm macro lens at f/8, ISO 100; crisp focus on the lashes and the iris, the farther parts of the face softly out of focus.
+
+（最後に「共通の締めくくり」の段落）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. 仕上がりイメージ「まつ毛パーマ」（AFTER 編集プロンプト）
+  ファイル：style-lash-after.webp（この編集結果の目のまわりだけを 7 に重ねたもの）
+  生成：/v1/images/edits（入力画像：7）　サイズ：1536x1024
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Edit this photograph. Change ONLY his upper eyelashes on both eyes, as if he has just had a professional men's lash lift (eyelash perm):
+- the same lashes, with the same number, length, thickness and dark colour, are now lifted from the roots in a soft, natural upward curve, fanning neatly upward and slightly outward instead of drooping over the eye;
+- the top of the iris is no longer covered and there is no lash shadow on the iris, so the eye looks clearly more open and awake.
+Keep it natural for a man: no mascara, no eyeliner, no false lashes, not over-curled, not clumped. The lashes must look like real individual hairs.
+
+Do NOT change anything else: identical eyes, irises, gaze, eyelids, lower lashes, eyebrows, skin texture, hair, lighting, colours, background and framing. Photorealistic.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. メニュー：メンズ眉毛WAX
+  ファイル：menu-wax.webp
+  生成：/v1/images/edits（参照画像：0 の基準画像）　サイズ：1536x1024
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Use the young man in the reference photo and keep his exact identity: the same Korean man in his mid-20s with the same face shape, eyes and double eyelids, nose, lips, skin tone, small moles and dark-brown hair. Create a new real photograph of him at a men's eyebrow salon, horizontal 3:2: he lies on his back on a treatment bed with his eyes closed and a relaxed face, his head on a small towel-covered pillow and a dark charcoal towel over his chest. A brow artist's hands in black nitrile gloves are at work: one hand gently holds the skin taut near his temple while the other applies a thin, even line of warm, translucent honey-coloured wax with a small wooden spatula just under his eyebrow. Shot from above and slightly to the side; his face fills the right two-thirds of the frame and is in the vertical centre; the spatula, the wax and his eyebrow are in crisp focus, with a shallow depth of field.
+
+Setting and light: a clean, calm, modern salon with warm grey walls in the soft-focus background; soft daylight-balanced light from a large softbox plus a gentle warm ceiling light; realistic, not dramatic. Mostly charcoal, warm grey and natural skin tones. The wax looks glossy and slightly translucent, the gloves have natural creases.
+
+（最後に「共通の締めくくり」の段落）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+10. メニュー：眉毛パーマ（ハリウッドブロウリフト）
+  ファイル：menu-hbl.webp
+  生成：/v1/images/edits（参照画像：0 の基準画像）　サイズ：1536x1024
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Use the young man in the reference photo and keep his exact identity: the same Korean man in his mid-20s with the same face shape, eyes and double eyelids, nose, lips, skin tone, small moles and dark-brown hair. Create a new real photograph, horizontal 3:2: an extreme close-up of his right eyebrow and closed right eye during a brow lamination (brow lift) treatment at a men's brow salon. A brow artist's hand in a black nitrile glove holds a clean spoolie brush and combs his eyebrow hairs neatly upward and outward, so that the hairs stand in one direction with a light natural sheen from the setting lotion; individual hairs are clearly visible. His eye is closed and relaxed. The eyebrow and the brush are in the vertical centre of the frame and in crisp focus; shallow depth of field; part of his forehead and hairline softly out of focus.
+
+Light: soft, even studio light from a large softbox and a white reflector; a calm, clean, premium salon mood with a dark charcoal background; realistic, not dramatic.
+
+（最後に「共通の締めくくり」の段落）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+11. メニュー：メンズまつ毛パーマ
+  ファイル：menu-lash.webp
+  生成：/v1/images/edits（参照画像：0 の基準画像）　サイズ：1536x1024
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Use the young man in the reference photo and keep his exact identity: the same Korean man in his mid-20s with the same face shape, eyes and double eyelids, nose, lips, skin tone, small moles and dark-brown hair. Create a new real photograph, horizontal 3:2: a close-up of his closed left eye during a men's lash lift (eyelash perm) at a lash and brow salon. A small soft silicone lift pad rests on his upper eyelid along the lash line, and his natural upper lashes are combed upward and laid neatly against the pad; a white gel under-eye patch covers the lower lashes. A lash artist's hand in a black nitrile glove holds a slim lash-lift tool next to the lashes. The lashes and the tool are in the vertical centre of the frame and in crisp focus; shallow depth of field; his neatly groomed eyebrow softly visible above.
+
+Light: soft, even studio light from a large softbox and a white reflector; a calm, clean salon mood with a dark charcoal background; realistic, not dramatic.
+
+（最後に「共通の締めくくり」の段落）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+12. クロージング
+  ファイル：closing.webp
+  生成：/v1/images/edits（参照画像：0 の基準画像）　サイズ：1024x1536
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Use the young man in the reference photo and keep his exact identity: the same Korean man in his mid-20s with the same face shape, eyes and double eyelids, nose, lips, skin tone, small moles and dark-brown hair. Create a new real editorial photograph of him, vertical 2:3: a three-quarter view from the chest up as he stands in a dim, quiet room by a window in the early evening. He wears a well-fitted dark navy suit, a crisp white shirt and a dark navy tie, and adjusts the knot of his tie with one hand while looking calmly out of the frame toward the soft window light, a quietly confident expression with the hint of a smile. His dark-brown hair is neatly styled up and to the side; his eyebrows are neatly groomed and natural.
+
+Composition: he is in the lower two-thirds of the frame, slightly left of centre and turned toward the right, with dark empty space above his head. Background: a dark, softly lit wall with natural falloff, nearly black at the top. Light: soft window light from the right as the key light, a faint warm glow from a lamp behind him on the left; natural shadows. 50mm lens at f/2, ISO 400.
+
+（最後に「共通の締めくくり」の段落）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+13. メニュー：セット（道具のスチル）※前回の画像のまま
+  ファイル：tools.webp
+  生成：/v1/images/generations（gpt-image-2・quality: medium）　サイズ：1536x1024
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Photorealistic overhead still-life photograph of a men's eyebrow grooming tool set, neatly arranged with generous spacing on a matte black slate surface: a small brass pot filled with warm translucent amber wax, three slim wooden spatulas, fine stainless-steel tweezers, small precision brow scissors, a spoolie brush, a neat stack of white cloth wax strips, and a brass measuring caliper. Everything is aligned in a precise, orderly grid like a tailor's or watchmaker's workbench.
 
 Warm directional light from the upper left with long soft shadows, deep blacks, subtle golden reflections on the brass. Dark, quiet, luxurious, masculine mood. Muted, low-saturation, cinematic colour grade. No text, no logos, no labels, no watermark.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-11. クロージング
-  ファイル: closing.webp
-  生成サイズ: 1024x1536
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Photorealistic cinematic portrait photograph of a handsome Japanese man aged 25 to 27, a young office professional, three-quarter view from the chest up, standing in a dark, softly lit room and looking calmly off-camera toward a warm light source. He wears a well-fitted dark navy suit, a crisp white shirt and a dark tie, and is adjusting the knot of his tie with one hand. Short neat black hair styled up off the forehead, clean-shaven, youthful face, a quietly confident expression with the hint of a smile. His eyebrows are neatly groomed, clean-edged and natural-looking.
-
-Composition: the man is in the lower two-thirds of the vertical frame with dark empty negative space above his head. Dark charcoal-black background, warm golden rim light from the right, soft key light from the left, deep shadows, shallow depth of field. Muted, low-saturation, cinematic colour grade. No text, no logos, no watermark.
