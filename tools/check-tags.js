@@ -50,7 +50,8 @@ const SECTIONS = [
     ['#reserve', 'メンズ13 ご予約（ページ最後）'], ['.foot', 'メンズ14 フッター']
 ];
 const LABELS = SECTIONS.map(s => s[1]);
-const PLACES = ['メンズ 下部固定ボタン', 'メンズ PC左パネル', 'メンズ PC目次', 'メンズ ヘッダー'];
+/* 離脱バナー（js/exit.js が出す）の中の予約ボタンも、ほかの予約ボタンと同じく数える。出し入れの検査は tools/check-exit.js */
+const PLACES = ['メンズ 離脱バナー', 'メンズ 下部固定ボタン', 'メンズ PC左パネル', 'メンズ PC目次', 'メンズ ヘッダー'];
 const TOP_LABEL = 'メンズ00 ページの先頭';
 /* js/measure.js が送るイベント。すべて GA4 だけに送る */
 const MEASURE_EVENTS = ['scroll_depth', 'section_view', 'cta_click', 'lp_nav', 'faq_open'];

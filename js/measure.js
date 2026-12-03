@@ -30,6 +30,9 @@
  *   hotpepper_review_click … ホットペッパーの口コミページ（/review/）へのリンクが押された時
  *   menu_view              … 「メンズ07 メニュー・料金」を見た時（section_view と同じ数え方で一度だけ）
  *
+ * 離脱バナーのイベント（exit_banner_view・exit_banner_close）は js/exit.js が送る。バナーの中のボタンは、ここで cta_click
+ * （lp_section＝メンズ 離脱バナー）として数える。
+ *
  * 計測がうまく動かなくても、ページの表示と操作には影響させない（送信はすべて try で包む）。
  */
 (function () {
@@ -56,6 +59,7 @@
     ];
     /* セクションの外にある、ボタンやリンクの置き場所 */
     var PLACES = [
+        ['#exitBanner', 'メンズ 離脱バナー'],   /* js/exit.js が出す。表示・閉じたイベントは exit.js が送る */
         ['#stick', 'メンズ 下部固定ボタン'],
         ['.side--l', 'メンズ PC左パネル'],
         ['.side--r', 'メンズ PC目次'],
